@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JKT48 Arena 3v3 - Fan Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #2b091c, #0d0d14 70%);
+      color: #fff;
+      min-height: 100vh;
+      padding-bottom: 70px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: rgba(0,0,0,0.65);
+      border-bottom: 1px solid rgba(255, 77, 136, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .profile-box { display: flex; flex-direction: column; gap: 2px; }
+    .player-name { font-weight: bold; font-size: 14px; color: #ff85b3; }
+    .season-badge { font-size: 11px; color: #ffd166; }
+    .currency-box { display: flex; align-items: center; gap: 8px; }
+    .ticket-pill {
+      background: rgba(255, 209, 102, 0.15);
+      border: 1px solid #ffd166;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #ffd166;
+    }
+    .admin-btn {
+      background: #333;
+      color: #fff;
+      border: 1px solid #666;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .admin-btn.active { background: #e63946; border-color: #ffb703; font-weight: bold; }
+    .nav-tabs {
+      display: flex;
+      background: #14141f;
+      border-bottom: 1px solid #2a2a3d;
+    }
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 5px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #999;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .nav-tab.active { color: #ff4d88; border-bottom-color: #ff4d88; background: rgba(255,77,136,0.08); }
+    .section { display: none; padding: 14px; }
+    .section.active { display: block; }
+    .rank-panel {
+      background: linear-gradient(135deg, rgba(255,77,136,0.18), rgba(45,20,60,0.6));
+      border: 1px solid rgba(255,77,136,0.4);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .rank-title { font-size: 18px; font-weight: 800; color: #ffd166; }
+    .rank-stars { font-size: 16px; margin: 4px 0; color: #ffbe0b; }
+    .season-timer { font-size: 11px; color: #ccc; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .mode-btn {
+      padding: 16px 10px;
+      border-radius: 12px;
+      border: none;
+      font-weight: bold;
+      font-size: 15px;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .btn-classic { background: linear-gradient(135deg, #00b4d8, #0077b6); }
+    .btn-rank { background: linear-gradient(135deg, #ff4d88, #c9184a); }
+    .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .jkt-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4.2;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #1e1e2e;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .jkt-card:active { transform: scale(0.97); }
+    .jkt-card.locked { filter: grayscale(100%) brightness(0.45); }
+    .jkt-card.equipped { outline: 3px solid #06d6a0; }
+    .jkt-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .jkt-card::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.45), transparent);
+      transform: rotate(25deg);
+      animation: shimmer 3s infinite;
+      z-index: 2;
+      pointer-events: none;
+    }
+    @keyframes shimmer {
+      0% { left: -60%; }
+      60%, 100% { left: 130%; }
+    }
+    .tier-R { border: 3px solid #adb5bd; box-shadow: 0 0 10px rgba(173,181,189,0.4); }
+    .tier-SR { border: 3px solid #ffd166; box-shadow: 0 0 15px rgba(255,209,102,0.7); }
+    .tier-SSR { border: 3px solid #ff4d88; box-shadow: 0 0 18px rgba(255,77,136,0.9), 0 0 28px rgba(255,209,102,0.6); }
+    .card-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 3;
+      padding: 8px 6px 16px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+      text-align: center;
+    }
+    .card-tier-label { font-size: 13px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 1px 4px #000; }
+    .tier-R .card-tier-label { color: #e9ecef; }
+    .tier-SR .card-tier-label { color: #ffd166; }
+    .tier-SSR .card-tier-label { color: #ff758f; }
+    .card-stars { font-size: 12px; color: #ffbe0b; letter-spacing: 2px; margin-top: 1px; }
+    .card-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 3;
+      padding: 20px 6px 8px;
+      background: linear-gradient(to top, rgba(0,0,0,0.92), transparent);
+      text-align: center;
+    }
+    .card-member-name { font-size: 13px; font-weight: 800; color: #fff; text-transform: uppercase; text-shadow: 0 1px 4px #000; }
+    .card-bonus { font-size: 10px; color: #06d6a0; font-weight: bold; margin-top: 2px; }
+    .gacha-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,77,136,0.4);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+    .spin-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #ffbe0b, #fb5607, #ff006e);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    #spinResultArea { margin-top: 16px; display: flex; justify-content: center; }
+    .admin-box {
+      background: #1a1a28;
+      border: 1px solid #ff4d88;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .admin-box h3 { font-size: 14px; color: #ffd166; margin-bottom: 8px; }
+    .admin-row {
+      background: rgba(0,0,0,0.35);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .admin-row input[type="text"] {
+      width: 100%;
+      padding: 7px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #111;
+      color: #fff;
+      font-size: 12px;
+    }
+    .small-btn {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      background: #06d6a0;
+      color: #000;
+      font-weight: bold;
+      font-size: 11px;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: #1f1f30;
+      border: 2px solid #ffd166;
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="profile-box">
+      <div class="player-name" id="displayName">Fans JKT48</div>
+      <div class="season-badge" id="seasonText">Season 1 • Theater Era</div>
+    </div>
+    <div class="currency-box">
+      <div class="ticket-pill">🎟️ <span id="ticketCount">10</span></div>
+      <button class="admin-btn" id="adminToggleBtn" onclick="toggleAdminMode()">🔒 Admin</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('lobby', this)">Lobby</div>
+    <div class="nav-tab" onclick="switchTab('cards', this)">Kartu Hero</div>
+    <div class="nav-tab" onclick="switchTab('spin', this)">Spin Gacha</div>
+    <div class="nav-tab" id="adminTabBtn" style="display:none; color:#ffd166;" onclick="switchTab('admin', this)">⚙️ Admin</div>
+  </div>
+
+  <div id="tab-lobby" class="section active">
+    <div class="rank-panel">
+      <div style="font-size:11px; color:#ff85b3; letter-spacing:1px;">RANK SAAT INI</div>
+      <div class="rank-title" id="rankNameDisplay">Auditionee III</div>
+      <div class="rank-stars" id="rankStarsDisplay">★☆☆</div>
+      <div class="season-timer">Reset Season otomatis tiap akhir bulan</div>
+    </div>
+    <div class="mode-grid">
+      <button class="mode-btn btn-classic" onclick="startMatch('Classic')">🎮 CLASSIC 3v3<br><span style="font-size:11px; font-weight:normal;">Latihan 3 Jalur</span></button>
+      <button class="mode-btn btn-rank" onclick="startMatch('Rank')">🏆 RANKED 3v3<br><span style="font-size:11px; font-weight:normal;">Kejar Center!</span></button>
+    </div>
+    <div style="background:rgba(255,255,255,0.05); padding:12px; border-radius:12px; font-size:12px;">
+      <div style="color:#ffd166; font-weight:bold; margin-bottom:4px;">Kartu Terpasang (Equipped):</div>
+      <div id="equippedSummary">Belum ada kartu dipilih</div>
+    </div>
+  </div>
+
+  <div id="tab-cards" class="section">
+    <p style="font-size:12px; color:#ccc; margin-bottom:10px;">Ketuk kartu yang terbuka untuk memakainya di arena 3v3:</p>
+    <div class="card-grid" id="cardCollectionGrid"></div>
+  </div>
+
+  <div id="tab-spin" class="section">
+    <div class="gacha-box">
+      <h2 style="font-size:18px; color:#ffd166;">✨ SENBATSU CARD SPIN ✨</h2>
+      <p style="font-size:12px; color:#ddd; margin-top:4px;">Dapatkan kartu member JKT48 dengan bingkai berkilau & bonus damage!</p>
+      <button class="spin-btn" onclick="doSpin()">SPIN 1x (🎟️ 1 Tiket)</button>
+      <div id="spinResultArea"></div>
+    </div>
+  </div>
+
+  <div id="tab-admin" class="section">
+    <div class="admin-box">
+      <h3>👑 Kontrol Pemilik Game (Admin)</h3>
