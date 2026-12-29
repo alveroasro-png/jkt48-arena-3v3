@@ -88,8 +88,8 @@ var DEF = new Array(
   {id:"gita_r",m:"Gita",r:"Roam/Tank",t:"R",s:"★",b:"+2% HP",x:1.02,img:"https://placehold.co",sp:true},
   {id:"marsha_ssr",m:"Marsha",r:"Roam/Sup",t:"SSR",s:"★★★",b:"+8% HEAL",x:1.08,img:"https://placehold.co",sp:true}
 );
-var st = JSON.parse(localStorage.getItem("jkt48_v3")) || {adm:false,tk:10,rk:0,st:1,sn:1,own:new Array("freya_r","gita_r"),eq:"freya_r",cards:DEF};
-function save(){localStorage.setItem("jkt48_v3",JSON.stringify(st));render();}
+var st = JSON.parse(localStorage.getItem("jkt48_ok2")) || {adm:false,tk:10,rk:0,st:1,sn:1,own:new Array("freya_r","gita_r"),eq:"freya_r",cards:DEF};
+function save(){localStorage.setItem("jkt48_ok2",JSON.stringify(st));render();}
 function ambil(arr, idx){ return arr.slice(idx, idx+1).pop(); }
 function cardHtml(c,own,eq){
   return '<div class="card '+c.t+(own?'':' lock')+(eq?' eq':'')+'" onclick="pakaiKartu(\''+c.id+'\')"><div class="ctop"><div>'+c.t+'</div><div style="color:#ffbe0b">'+c.s+'</div></div><img src="'+c.img+'"><div class="cbot"><div>'+c.m+' ('+c.r+')</div><div style="color:#06d6a0;font-size:10px">'+c.b+'</div></div></div>';
@@ -118,3 +118,112 @@ function bukaTab(t){
   for(var i=0;i<tabs.length;i++) tabs.item(i).classList.remove("active");
   var secs = document.querySelectorAll(".sec");
   for(var j=0;j<secs.length;j++) secs.item(j).classList.remove("active");
+  document.getElementById("tab-"+t).classList.add("active");
+  document.getElementById("sec-"+t).classList.add("active");
+}
+function loginAdmin(){
+  if(st.adm){ st.adm=false; save(); bukaTab("lobby"); return; }
+  var p = prompt("Masukkan PIN Admin (4848):");
+  if(p==="4848"){ st.adm=true; save(); alert("Mode Admin Aktif! Semua kartu terbuka."); }
+}
+function miring(){
+  if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+  if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function(){ alert("Aktifkan Putar Otomatis di HP lalu miringkan HP ke samping!"); });
+  else alert("Miringkan HP ke samping agar layar melebar!");
+}
+function pakaiKartu(id){
+  if(!st.adm && st.own.indexOf(id)===-1){ alert("Dapatkan kartu ini di menu Spin dulu!"); return; }
+  st.eq = id; save();
+}
+function ubahSpin(i, val){ var c = ambil(st.cards, i); if(c){ c.sp = val; save(); } }
+function simpanFoto(i){
+  var u = document.getElementById("in_"+i).value.trim();
+  var c = ambil(st.cards, i);
+  if(u && c){ c.img = u; save(); alert("Foto berhasil disimpan!"); }
+}
+function resetSeason(){
+  st.sn++; st.tk+=5; st.rk=Math.max(0, st.rk-3); st.st=1; save();
+  alert("Season "+st.sn+" dimulai! +5 Tiket Spin gratis!");
+}
+function putarSpin(){
+  if(!st.adm && st.tk<=0){ alert("Tiket habis!"); return; }
+  var pool = st.cards.filter(function(c){return c.sp;});
+  if(!pool.length) return;
+  if(!st.adm) st.tk--;
+  var won = ambil(pool, Math.floor(Math.random()*pool.length));
+  if(st.own.indexOf(won.id)===-1) st.own.push(won.id);
+  save();
+  document.getElementById("spinRes").innerHTML = '<div style="width:150px">'+cardHtml(won,true,false)+'</div>';
+}
+var loop, mode="Classic", pl={x:60,y:150,vx:0,vy:0,g:300,m:"Freya",x2:1}, en=new Array(), bl=new Array(), tr=new Array();
+function mulai(m){
+  mode = m; miring();
+  document.getElementById("arena").classList.add("active");
+  var cv = document.getElementById("cv"); cv.width = window.innerWidth; cv.height = window.innerHeight;
+  var eq = st.cards.find(function(c){return c.id===st.eq;}) || ambil(st.cards, 0);
+  pl = {x:60, y:cv.height/2, vx:0, vy:0, g:300, m:eq.m, x2:eq.x}; bl = new Array();
+  tr = new Array(
+    {x:cv.width*0.25,y:cv.height*0.2,tm:"b",hp:1000},{x:cv.width*0.25,y:cv.height*0.5,tm:"b",hp:1000},{x:cv.width*0.25,y:cv.height*0.8,tm:"b",hp:1000},
+    {x:cv.width*0.75,y:cv.height*0.2,tm:"r",hp:1000},{x:cv.width*0.75,y:cv.height*0.5,tm:"r",hp:1000},{x:cv.width*0.75,y:cv.height*0.8,tm:"r",hp:1000}
+  );
+  en = new Array({x:cv.width-80,y:cv.height*0.2,hp:600},{x:cv.width-80,y:cv.height*0.5,hp:600},{x:cv.width-80,y:cv.height*0.8,hp:600});
+  if(loop) cancelAnimationFrame(loop);
+  tick();
+}
+function keluarArena(){ document.getElementById("arena").classList.remove("active"); if(loop) cancelAnimationFrame(loop); }
+function serang(){ bl.push({x:pl.x+15,y:pl.y,vx:7,vy:0,d:90*pl.x2,c:"#ff85b3",r:6}); }
+function skill(n){
+  if(n===1) bl.push({x:pl.x+15,y:pl.y,vx:9,vy:0,d:180*pl.x2,c:"#00f5d4",r:10});
+  if(n===2){ pl.x+=50; bl.push({x:pl.x,y:pl.y,vx:6,vy:0,d:140*pl.x2,c:"#ffd166",r:12}); }
+  if(n===3) new Array(-1.5,0,1.5).forEach(function(v){ bl.push({x:pl.x+15,y:pl.y,vx:8,vy:v,d:250*pl.x2,c:"#ff006e",r:13}); });
+}
+var joy = document.getElementById("joy"), kn = document.getElementById("knob");
+joy.addEventListener("touchmove", function(e){
+  e.preventDefault();
+  var r = joy.getBoundingClientRect(), t = e.touches.item(0);
+  var dx = t.clientX-(r.left+50), dy = t.clientY-(r.top+50), d = Math.hypot(dx,dy);
+  if(d>30){ dx=dx/d*30; dy=dy/d*30; }
+  kn.style.transform = "translate("+dx+"px,"+dy+"px)";
+  pl.vx = dx/30*3.5; pl.vy = dy/30*3.5;
+});
+joy.addEventListener("touchend", function(){ kn.style.transform="translate(0,0)"; pl.vx=0; pl.vy=0; });
+function tick(){
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#1b4332"; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = "#b08968"; ctx.lineWidth = 30;
+  new Array(0.2,0.5,0.8).forEach(function(r){ ctx.beginPath(); ctx.moveTo(40,H*r); ctx.lineTo(W-40,H*r); ctx.stroke(); });
+  ctx.fillStyle = "#0077b6"; ctx.fillRect(10,H*0.35,30,H*0.3);
+  ctx.fillStyle = "#c9184a"; ctx.fillRect(W-40,H*0.35,30,H*0.3);
+  pl.x = Math.max(20,Math.min(W-20,pl.x+pl.vx)); pl.y = Math.max(20,Math.min(H-20,pl.y+pl.vy));
+  tr.forEach(function(t){
+    if(t.hp<=0) return;
+    ctx.fillStyle = t.tm==="b" ? "#4cc9f0" : "#ff4d6d";
+    ctx.beginPath(); ctx.arc(t.x,t.y,13,0,7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.fillRect(t.x-14,t.y-20,28*(t.hp/1000),4);
+  });
+  en.forEach(function(e){
+    if(e.hp<=0) return;
+    if(e.x>W*0.3) e.x-=0.4;
+    ctx.fillStyle = "#ff0055"; ctx.beginPath(); ctx.arc(e.x,e.y,14,0,7); ctx.fill();
+  });
+  bl.forEach(function(b,i){
+    b.x+=b.vx; b.y+=b.vy;
+    ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill();
+    en.forEach(function(e){ if(e.hp>0 && Math.hypot(b.x-e.x,b.y-e.y)<18){ e.hp-=b.d; bl.splice(i,1); pl.g+=25; } });
+    tr.forEach(function(t){ if(t.tm==="r" && t.hp>0 && Math.hypot(b.x-t.x,b.y-t.y)<18){ t.hp-=b.d; bl.splice(i,1); } });
+  });
+  ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(pl.x,pl.y,15,0,7); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.fillText(pl.m,pl.x-15,pl.y-20);
+  document.getElementById("hud").innerText = mode+" 3v3 • "+pl.m+" • Gold: "+pl.g;
+  if(tr.filter(function(t){return t.tm==="r"&&t.hp>0;}).length===0){
+    keluarArena();
+    if(mode==="Rank"){ st.st++; if(st.st>3 && st.rk<RANKS.length-1){ st.rk++; st.st=1; } save(); }
+    alert("🏆 VICTORY! Turret Lightstick lawan hancur!");
+    return;
+  }
+  loop = requestAnimationFrame(tick);
+}
+render();
+</script>
+</body>
+</html>
