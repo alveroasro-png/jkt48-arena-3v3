@@ -8,22 +8,22 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
 body{background:#120914;color:#fff;min-height:100vh}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#000;border-bottom:1px solid #ff4d88}
-.btn{background:#2b2b3d;color:#fff;border:1px solid #666;padding:5px 8px;border-radius:6px;font-size:11px;cursor:pointer}
+.btn{background:#2b2b3d;color:#fff;border:1px solid #666;padding:6px 10px;border-radius:6px;font-size:11px;cursor:pointer}
 .btn.on{background:#e63946;border-color:#ffd166}
 .tabs{display:flex;background:#1a1a28}
-.tab{flex:1;text-align:center;padding:10px;font-size:12px;font-weight:bold;color:#888;border-bottom:3px solid transparent}
+.tab{flex:1;text-align:center;padding:12px 5px;font-size:12px;font-weight:bold;color:#888;border-bottom:3px solid transparent;cursor:pointer}
 .tab.active{color:#ff4d88;border-bottom-color:#ff4d88}
 .sec{display:none;padding:12px;max-width:850px;margin:0 auto}
 .sec.active{display:block}
 @media(orientation:landscape){.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cgrid{grid-template-columns:repeat(4,1fr)!important}}
 .box{background:#1e1626;border:1px solid #ff4d88;border-radius:12px;padding:12px;margin-bottom:10px;text-align:center}
-.mbtn{width:48%;padding:14px 6px;border:none;border-radius:10px;color:#fff;font-weight:bold;font-size:13px}
+.mbtn{width:48%;padding:14px 6px;border:none;border-radius:10px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#222}
+.card{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#222;cursor:pointer}
 .card.lock{filter:grayscale(1) brightness(.45)}
 .card.eq{outline:3px solid #06d6a0}
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.card::after{content:"";position:absolute;top:-50%;left:-60%;width:40%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:rotate(25deg);animation:sh 3s infinite}
+.card::after{content:"";position:absolute;top:-50%;left:-60%;width:40%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:rotate(25deg);animation:sh 3s infinite;pointer-events:none}
 @keyframes sh{0%{left:-60%}60%,100%{left:130%}}
 .R{border:3px solid #adb5bd}.SR{border:3px solid #ffd166}.SSR{border:3px solid #ff4d88;box-shadow:0 0 15px #ff4d88}
 .ctop{position:absolute;top:0;left:0;right:0;z-index:2;padding:6px;background:linear-gradient(#000,transparent);text-align:center;font-weight:900;font-size:12px}
@@ -31,7 +31,7 @@ body{background:#120914;color:#fff;min-height:100vh}
 #arena{display:none;position:fixed;inset:0;background:#132a13;z-index:99;touch-action:none}
 #arena.active{display:block}
 #joy{position:absolute;bottom:20px;left:25px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid #fff}
-#knob{position:absolute;top:30px;left:30px;width:40px;height:40px;border-radius:50%;background:#ff4d88}
+#knob{position:absolute;top:30px;left:30px;width:40px;height:40px;border-radius:50%;background:#ff4d88;pointer-events:none}
 .pad{position:absolute;bottom:20px;right:20px;width:150px;height:130px}
 .atk{position:absolute;bottom:0;right:0;width:62px;height:62px;border-radius:50%;background:#ff4d88;border:2px solid #ffd166;color:#fff;font-weight:bold}
 .sk{position:absolute;width:44px;height:44px;border-radius:50%;background:#00b4d8;border:2px solid #fff;color:#fff;font-size:11px;font-weight:bold}
@@ -41,46 +41,46 @@ body{background:#120914;color:#fff;min-height:100vh}
 <div class="topbar">
   <div><b id="pname" style="color:#ff85b3;font-size:13px">Fans JKT48</b><div id="sbadge" style="font-size:10px;color:#ffd166">Season 1</div></div>
   <div style="display:flex;gap:6px;align-items:center">
-    <button class="btn" id="rotBtn">📱 Miring</button>
-    <span style="font-size:11px;color:#ffd166;border:1px solid #ffd166;padding:2px 8px;border-radius:12px">🎟️ <b id="tcnt">10</b></span>
-    <button class="btn" id="admBtn">🔒 Admin</button>
+    <button class="btn" onclick="miring()">📱 Miring</button>
+    <span style="font-size:11px;color:#ffd166;border:1px solid #ffd166;padding:3px 8px;border-radius:12px">🎟️ <b id="tcnt">10</b></span>
+    <button class="btn" id="admBtn" onclick="loginAdmin()">🔒 Admin</button>
   </div>
 </div>
 <div class="tabs">
-  <div class="tab active" data-t="lobby">Lobby</div>
-  <div class="tab" data-t="cards">Kartu</div>
-  <div class="tab" data-t="spin">Spin</div>
-  <div class="tab" id="tadm" data-t="admin" style="display:none;color:#ffd166">⚙️ Admin</div>
+  <div class="tab active" id="tab-lobby" onclick="bukaTab('lobby')">Lobby</div>
+  <div class="tab" id="tab-cards" onclick="bukaTab('cards')">Kartu</div>
+  <div class="tab" id="tab-spin" onclick="bukaTab('spin')">Spin</div>
+  <div class="tab" id="tab-admin" onclick="bukaTab('admin')" style="display:none;color:#ffd166">⚙️ Admin</div>
 </div>
 <div id="sec-lobby" class="sec active">
   <div class="grid2">
     <div class="box"><div style="font-size:10px;color:#ff85b3">RANK SAAT INI</div><h2 id="rname" style="color:#ffd166;margin:4px 0">Auditionee III</h2><div id="rstars" style="color:#ffbe0b">★☆☆</div></div>
     <div class="box">
       <div style="display:flex;justify-content:space-between;margin-bottom:10px">
-        <button class="mbtn" id="bClass" style="background:#0077b6">🎮 CLASSIC 3v3</button>
-        <button class="mbtn" id="bRank" style="background:#c9184a">🏆 RANKED 3v3</button>
+        <button class="mbtn" onclick="mulai('Classic')" style="background:#0077b6">🎮 CLASSIC 3v3</button>
+        <button class="mbtn" onclick="mulai('Rank')" style="background:#c9184a">🏆 RANKED 3v3</button>
       </div>
       <div style="font-size:12px">Hero Aktif: <b id="eqTxt" style="color:#06d6a0">Freya (R)</b></div>
     </div>
   </div>
 </div>
 <div id="sec-cards" class="sec"><div class="cgrid" id="cgrid"></div></div>
-<div id="sec-spin" class="sec"><div class="box"><h3 style="color:#ffd166;margin-bottom:10px">✨ SENBATSU SPIN ✨</h3><button class="btn" id="spinBtn" style="background:#ff006e;padding:12px 24px;font-size:14px;font-weight:bold">SPIN 1x (🎟️ 1)</button><div id="spinRes" style="margin-top:12px;display:flex;justify-content:center"></div></div></div>
-<div id="sec-admin" class="sec"><div class="box"><h3 style="color:#ffd166">👑 Admin Panel (All-Unlock)</h3><button class="btn" id="rstBtn" style="background:#ffbe0b;color:#000;margin-top:6px">🔄 Paksa Reset Season</button></div><div id="admList"></div></div>
+<div id="sec-spin" class="sec"><div class="box"><h3 style="color:#ffd166;margin-bottom:10px">✨ SENBATSU SPIN ✨</h3><button class="btn" onclick="putarSpin()" style="background:#ff006e;padding:12px 24px;font-size:14px;font-weight:bold">SPIN 1x (🎟️ 1)</button><div id="spinRes" style="margin-top:12px;display:flex;justify-content:center"></div></div></div>
+<div id="sec-admin" class="sec"><div class="box"><h3 style="color:#ffd166">👑 Admin Panel (All-Unlock)</h3><button class="btn" onclick="resetSeason()" style="background:#ffbe0b;color:#000;margin-top:6px">🔄 Paksa Reset Season</button></div><div id="admList"></div></div>
 <div id="arena">
   <canvas id="cv"></canvas>
-  <div style="position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;font-size:12px;font-weight:bold"><span id="hud">3v3 Arena</span><button class="btn" id="exitBtn" style="background:#e63946">Keluar</button></div>
+  <div style="position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;font-size:12px;font-weight:bold"><span id="hud">3v3 Arena</span><button class="btn" onclick="keluarArena()" style="background:#e63946">Keluar</button></div>
   <div id="joy"><div id="knob"></div></div>
   <div class="pad">
-    <button class="sk" id="s1" style="bottom:5px;left:15px">S1</button>
-    <button class="sk" id="s2" style="top:18px;left:28px">S2</button>
-    <button class="sk" id="s3" style="top:5px;right:10px;background:#ffbe0b;color:#000">ULT</button>
-    <button class="atk" id="atk">ATK</button>
+    <button class="sk" onclick="skill(1)" style="bottom:5px;left:15px">S1</button>
+    <button class="sk" onclick="skill(2)" style="top:18px;left:28px">S2</button>
+    <button class="sk" onclick="skill(3)" style="top:5px;right:10px;background:#ffbe0b;color:#000">ULT</button>
+    <button class="atk" onclick="serang()">ATK</button>
   </div>
 </div>
 <script>
-const RANKS = new Array("Auditionee III","Auditionee II","Auditionee I","Trainee III","Trainee II","Trainee I","Academy IV","Academy III","Academy II","Academy I","Regular V","Regular IV","Regular Member III","Regular Member II","Regular Member I","Theater Ace V","Theater Ace IV","Theater Ace III","Theater Ace II","Theater Ace I","Undergirls V","Undergirls IV","Undergirls III","Undergirls II","Undergirls I","Senbatsu","Center","Grand Center");
-const DEF = new Array(
+var RANKS = new Array("Auditionee III","Auditionee II","Auditionee I","Trainee III","Trainee II","Trainee I","Academy IV","Academy III","Academy II","Academy I","Regular V","Regular IV","Regular Member III","Regular Member II","Regular Member I","Theater Ace V","Theater Ace IV","Theater Ace III","Theater Ace II","Theater Ace I","Undergirls V","Undergirls IV","Undergirls III","Undergirls II","Undergirls I","Senbatsu","Center","Grand Center");
+var DEF = new Array(
   {id:"freya_r",m:"Freya",r:"Fighter",t:"R",s:"★",b:"+2% ATK",x:1.02,img:"https://placehold.co",sp:true},
   {id:"freya_ssr",m:"Freya",r:"Fighter",t:"SSR",s:"★★★",b:"+8% ATK",x:1.08,img:"https://placehold.co",sp:true},
   {id:"christy_sr",m:"Christy",r:"Marksman",t:"SR",s:"★★",b:"+5% ATK",x:1.05,img:"https://placehold.co",sp:true},
@@ -88,31 +88,33 @@ const DEF = new Array(
   {id:"gita_r",m:"Gita",r:"Roam/Tank",t:"R",s:"★",b:"+2% HP",x:1.02,img:"https://placehold.co",sp:true},
   {id:"marsha_ssr",m:"Marsha",r:"Roam/Sup",t:"SSR",s:"★★★",b:"+8% HEAL",x:1.08,img:"https://placehold.co",sp:true}
 );
-let st = JSON.parse(localStorage.getItem("jkt48_ok")) || {adm:false,tk:10,rk:0,st:1,sn:1,own:new Array("freya_r","gita_r"),eq:"freya_r",cards:DEF};
-function save(){localStorage.setItem("jkt48_ok",JSON.stringify(st));render();}
-function cardHtml(c,own,eq){return '<div class="card '+c.t+(own?'':' lock')+(eq?' eq':'')+'" data-id="'+c.id+'"><div class="ctop"><div>'+c.t+'</div><div style="color:#ffbe0b">'+c.s+'</div></div><img src="'+c.img+'"><div class="cbot"><div>'+c.m+' ('+c.r+')</div><div style="color:#06d6a0;font-size:10px">'+c.b+'</div></div></div>';}
+var st = JSON.parse(localStorage.getItem("jkt48_v3")) || {adm:false,tk:10,rk:0,st:1,sn:1,own:new Array("freya_r","gita_r"),eq:"freya_r",cards:DEF};
+function save(){localStorage.setItem("jkt48_v3",JSON.stringify(st));render();}
+function ambil(arr, idx){ return arr.slice(idx, idx+1).pop(); }
+function cardHtml(c,own,eq){
+  return '<div class="card '+c.t+(own?'':' lock')+(eq?' eq':'')+'" onclick="pakaiKartu(\''+c.id+'\')"><div class="ctop"><div>'+c.t+'</div><div style="color:#ffbe0b">'+c.s+'</div></div><img src="'+c.img+'"><div class="cbot"><div>'+c.m+' ('+c.r+')</div><div style="color:#06d6a0;font-size:10px">'+c.b+'</div></div></div>';
+}
 function render(){
-  document.getElementById("pname").innerText=st.adm?"👑 Admin JKT48":"Fans JKT48";
-  document.getElementById("sbadge").innerText="Season "+st.sn+" • Aktif";
-  document.getElementById("tcnt").innerText=st.adm?"∞":st.tk;
-  document.getElementById("admBtn").classList.toggle("on",st.adm);
-  document.getElementById("tadm").style.display=st.adm?"block":"none";
-  document.getElementById("rname").innerText=RANKS.at(st.rk);
-  document.getElementById("rstars").innerText="★".repeat(st.st);
-  const eq=st.cards.find(c=>c.id===st.eq)||st.cards.at(0);
-  document.getElementById("eqTxt").innerText=eq.m+" ("+eq.t+" "+eq.s+") "+eq.b;
-  const g=document.getElementById("cgrid");
-  g.innerHTML=st.cards.map(c=>cardHtml(c,st.adm||st.own.includes(c.id),c.id===st.eq)).join("");
-  g.querySelectorAll(".card").forEach(el=>el.onclick=()=>{const id=el.dataset.id;if(!st.adm&&!st.own.includes(id))return alert("Dapatkan di Spin dulu!");st.eq=id;save();});
+  document.getElementById("pname").innerText = st.adm ? "👑 Admin JKT48" : "Fans JKT48";
+  document.getElementById("sbadge").innerText = "Season " + st.sn + " • Aktif";
+  document.getElementById("tcnt").innerText = st.adm ? "∞" : st.tk;
+  document.getElementById("admBtn").className = st.adm ? "btn on" : "btn";
+  document.getElementById("tab-admin").style.display = st.adm ? "block" : "none";
+  document.getElementById("rname").innerText = ambil(RANKS, st.rk) || "Auditionee III";
+  document.getElementById("rstars").innerText = "★".repeat(st.st);
+  var eq = st.cards.find(function(c){return c.id===st.eq;}) || ambil(st.cards, 0);
+  document.getElementById("eqTxt").innerText = eq.m + " (" + eq.t + " " + eq.s + ") " + eq.b;
+  document.getElementById("cgrid").innerHTML = st.cards.map(function(c){
+    return cardHtml(c, st.adm || st.own.indexOf(c.id)!==-1, c.id===st.eq);
+  }).join("");
   if(st.adm){
-    const al=document.getElementById("admList");
-    al.innerHTML=st.cards.map((c,i)=>'<div class="box" style="text-align:left;font-size:12px"><b>'+c.m+' ('+c.t+')</b> <input type="checkbox" class="chk" data-i="'+i+'" '+(c.sp?'checked':'')+'> Spin<br><input id="in_'+i+'" value="'+c.img+'" style="width:100%;margin:5px 0;padding:5px;background:#000;color:#fff;border:1px solid #555"><button class="btn sv" data-i="'+i+'" style="background:#06d6a0;color:#000">Simpan Foto</button></div>').join("");
-    al.querySelectorAll(".chk").forEach(x=>x.onchange=()=>{st.cards.at(x.dataset.i).sp=x.checked;save();});
-    al.querySelectorAll(".sv").forEach(x=>x.onclick=()=>{const u=document.getElementById("in_"+x.dataset.i).value.trim();if(u){st.cards.at(x.dataset.i).img=u;save();alert("Foto disimpan!");}});
+    document.getElementById("admList").innerHTML = st.cards.map(function(c,i){
+      return '<div class="box" style="text-align:left;font-size:12px"><b>'+c.m+' ('+c.t+')</b> <input type="checkbox" '+(c.sp?'checked':'')+' onchange="ubahSpin('+i+',this.checked)"> Spin<br><input id="in_'+i+'" value="'+c.img+'" style="width:100%;margin:5px 0;padding:5px;background:#000;color:#fff;border:1px solid #555"><button class="btn" onclick="simpanFoto('+i+')" style="background:#06d6a0;color:#000">Simpan Foto</button></div>';
+    }).join("");
   }
 }
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  document.querySelectorAll(".sec").forEach(x=>x.classList.remove("active"));
-  t.classList.add("active");document.getElementById("sec-"+t.dataset.t).classList.add("active");
-});
+function bukaTab(t){
+  var tabs = document.querySelectorAll(".tab");
+  for(var i=0;i<tabs.length;i++) tabs.item(i).classList.remove("active");
+  var secs = document.querySelectorAll(".sec");
+  for(var j=0;j<secs.length;j++) secs.item(j).classList.remove("active");
